@@ -52,6 +52,20 @@ html[lang="zh-CN"] #about [lang="en"]{display:none}
 body.dark .publication :is(.author,a){color:var(--green)}
 .publication .paper-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:12px}
 .publication a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.skills-list{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 30px;line-height:1.6}
+.skills-list dt{font-weight:600;color:#347954}
+body.dark .skills-list dt{color:var(--green)}
+.skills-list dd{margin:0;overflow-wrap:anywhere;text-wrap:pretty}
+@media(max-width:650px){
+  .skills-list{grid-template-columns:minmax(0,1fr);gap:2px;font-size:15px}
+  .skills-list dd:not(:last-child){margin-bottom:12px}
+}
+.skill-goals{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.skill-goals summary{width:fit-content;cursor:pointer;color:#347954;font-weight:600}
+body.dark .skill-goals summary{color:var(--green)}
+.skill-goals summary:hover{text-decoration:underline;text-underline-offset:3px}
+.skill-goals .skills-list{margin-top:14px}
+@media(min-width:651px){.skills-list{grid-template-columns:10rem minmax(0,1fr);column-gap:18px}}
 </style></head>
 <body><header class="bar"><nav class="nav" aria-label="Navigation"><a class="home" href="#home" data-en="Home" data-zh="首页">Home</a><a href="#about" data-en="About me" data-zh="关于我">About me</a><a href="#education" data-en="Education" data-zh="教育经历">Education</a><a href="#projects" data-en="Projects" data-zh="项目经历">Projects</a><a href="#publications" data-en="Publications" data-zh="研究成果">Publications</a><a href="#awards" data-en="Awards" data-zh="荣誉奖励">Awards</a><a href="#skills" data-en="Skills" data-zh="技能">Skills</a><div class="switches"><button type="button" id="lang" aria-label="Switch language">中文</button><button type="button" id="theme" aria-label="Toggle theme">☾</button></div></nav></header>
 <div class="layout" id="home"><aside class="profile"><img class="avatar" src="profile.png" alt="Boran Li"><h1>Boran Li</h1><div class="meta"><p>李伯然</p><p><span aria-hidden="true" style="color:var(--green)">●</span> <span data-en="Changsha, China" data-zh="中国长沙">Changsha, China</span></p><p><a class="email" href="mailto:libor2828@163.com">libor2828@163.com</a></p></div><div class="icons" aria-label="Contact information"><a class="icon" href="mailto:libor2828@163.com" title="libor2828@163.com" aria-label="Email Boran Li at libor2828@163.com"><span class="icon-face"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5h20v14H2zm2 2v.5l8 5.2 8-5.2V7zm16 10V9.9l-8 5.2-8-5.2V17z"/></svg></span></a><a class="icon" href="https://github.com/Libor2828" title="GitHub" aria-label="GitHub"><span class="icon-face"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.17c-3.13.68-3.79-1.32-3.79-1.32-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.54 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.95 0 0 .95-.31 3.08 1.14a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.14 3.07-1.14.62 1.53.24 2.67.12 2.95.72.78 1.15 1.78 1.15 3.01 0 4.3-2.63 5.25-5.14 5.53.4.35.76 1.03.76 2.08v3.15c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg></span></a></div></aside>
@@ -85,5 +99,32 @@ body.dark .publication :is(.author,a){color:var(--green)}
 </article>
 </section>
 <section id="awards"><h2 data-en="Awards & Honors" data-zh="荣誉奖励">Awards &amp; Honors</h2><p class="note" data-en="Awards and honors to be added." data-zh="荣誉奖励待补充。">Awards and honors to be added.</p></section>
-<section id="skills"><h2 data-en="Skills" data-zh="专业技能">Skills</h2><p class="note" data-en="Skills to be added based on actual experience." data-zh="根据实际掌握的技能补充。">Skills to be added based on actual experience.</p></section></main></div><footer class="footer">© Boran Li. All rights reserved.</footer>
+<section id="skills">
+  <h2 data-en="Skills" data-zh="专业技能">Skills</h2>
+  <dl class="skills-list">
+    <dt data-en="UVM Verification" data-zh="UVM 验证">UVM Verification</dt>
+    <dd data-en="Testbench components, phases, sequences, and TLM communication" data-zh="验证环境组件、phase 与 sequence 机制、TLM 通信">Testbench components, phases, sequences, and TLM communication</dd>
+    <dt data-en="Languages" data-zh="编程与硬件描述语言">Languages</dt>
+    <dd data-en="SystemVerilog, Verilog, Python, C++, MATLAB" data-zh="SystemVerilog、Verilog、Python、C++、MATLAB">SystemVerilog, Verilog, Python, C++, MATLAB</dd>
+    <dt data-en="Simulation &amp; Debug" data-zh="仿真与调试">Simulation &amp; Debug</dt>
+    <dd data-en="RTL simulation with VCS and waveform debugging with Verdi" data-zh="使用 VCS 进行 RTL 仿真，通过 Verdi 查看波形、定位问题">RTL simulation with VCS and waveform debugging with Verdi</dd>
+    <dt data-en="Protocols" data-zh="总线与通信协议">Protocols</dt>
+    <dd data-en="Basic knowledge of AMBA, UART, and SPI" data-zh="了解 AMBA 总线协议及 UART、SPI 通信协议">Basic knowledge of AMBA, UART, and SPI</dd>
+    <dt data-en="Development Tools" data-zh="开发环境与工具">Development Tools</dt>
+    <dd data-en="Linux, Vim, and Makefiles for running simulations" data-zh="使用 Linux 和 Vim，通过 Makefile 管理仿真流程">Linux, Vim, and Makefiles for running simulations</dd>
+    <dt data-en="English" data-zh="英语能力">English</dt>
+    <dd data-en="CET-4 (588) and CET-6 (476), with strong reading and writing skills" data-zh="大学英语四级 588 分、六级 476 分，具备良好的英文读写能力">CET-4 (588) and CET-6 (476), with strong reading and writing skills</dd>
+  </dl>
+  <details class="skill-goals" open>
+    <summary data-en="Learning Goals for NPU and SoC Verification" data-zh="NPU 与 SoC 验证学习目标">Learning Goals for NPU and SoC Verification</summary>
+    <dl class="skills-list">
+    <dt data-en="NPU Verification" data-zh="NPU 验证">NPU Verification</dt>
+    <dd data-en="Compare RTL outputs against a Python reference model with a UVM scoreboard. Test rounding, saturation, and overflow in fixed-point arithmetic." data-zh="用 Python 建立定点运算参考模型，通过 UVM scoreboard 自动比对 RTL 输出，重点检查舍入、饱和与溢出。">Compare RTL outputs against a Python reference model with a UVM scoreboard. Test rounding, saturation, and overflow in fixed-point arithmetic.</dd>
+    <dt data-en="SoC Verification" data-zh="SoC 验证">SoC Verification</dt>
+    <dd data-en="Check AXI handshakes and backpressure with SystemVerilog assertions (SVA). Use constrained-random tests and functional coverage to find untested scenarios." data-zh="用 SystemVerilog 断言（SVA）检查 AXI 握手与反压时序，结合约束随机激励和功能覆盖率分析找出漏测场景。">Check AXI handshakes and backpressure with SystemVerilog assertions (SVA). Use constrained-random tests and functional coverage to find untested scenarios.</dd>
+    <dt data-en="Regression &amp; Debug" data-zh="回归与调试">Regression &amp; Debug</dt>
+    <dd data-en="Automate regression runs and log analysis with Python. Reproduce failures in QuestaSim and trace them in waveforms." data-zh="用 Python 批量运行回归测试、分析日志，在 QuestaSim 中复现失败用例，结合波形定位问题。">Automate regression runs and log analysis with Python. Reproduce failures in QuestaSim and trace them in waveforms.</dd>
+    </dl>
+  </details>
+</section></main></div><footer class="footer">© Boran Li. All rights reserved.</footer>
 <script>let lang='en';document.getElementById('lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('lang').textContent=lang==='en'?'中文':'EN';});document.getElementById('theme').addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');document.getElementById('theme').textContent=dark?'☀':'☾';});</script></body></html>
