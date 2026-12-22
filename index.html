@@ -60,11 +60,6 @@ body.dark .skills-list dt{color:var(--green)}
   .skills-list{grid-template-columns:minmax(0,1fr);gap:2px;font-size:15px}
   .skills-list dd:not(:last-child){margin-bottom:12px}
 }
-.skill-goals{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
-.skill-goals summary{width:fit-content;cursor:pointer;color:#347954;font-weight:600}
-body.dark .skill-goals summary{color:var(--green)}
-.skill-goals summary:hover{text-decoration:underline;text-underline-offset:3px}
-.skill-goals .skills-list{margin-top:14px}
 @media(min-width:651px){.skills-list{grid-template-columns:10rem minmax(0,1fr);column-gap:18px}}
 </style></head>
 <body><header class="bar"><nav class="nav" aria-label="Navigation"><a class="home" href="#home" data-en="Home" data-zh="首页">Home</a><a href="#about" data-en="About me" data-zh="关于我">About me</a><a href="#education" data-en="Education" data-zh="教育经历">Education</a><a href="#projects" data-en="Projects" data-zh="项目经历">Projects</a><a href="#publications" data-en="Publications" data-zh="研究成果">Publications</a><a href="#awards" data-en="Awards" data-zh="荣誉奖励">Awards</a><a href="#skills" data-en="Skills" data-zh="技能">Skills</a><div class="switches"><button type="button" id="lang" aria-label="Switch language">中文</button><button type="button" id="theme" aria-label="Toggle theme">☾</button></div></nav></header>
@@ -107,7 +102,7 @@ body.dark .skill-goals summary{color:var(--green)}
     <dt data-en="Languages" data-zh="编程与硬件描述语言">Languages</dt>
     <dd data-en="SystemVerilog, Verilog, Python, C++, MATLAB" data-zh="SystemVerilog、Verilog、Python、C++、MATLAB">SystemVerilog, Verilog, Python, C++, MATLAB</dd>
     <dt data-en="Simulation &amp; Debug" data-zh="仿真与调试">Simulation &amp; Debug</dt>
-    <dd data-en="RTL simulation with VCS and waveform debugging with Verdi" data-zh="使用 VCS 进行 RTL 仿真，通过 Verdi 查看波形、定位问题">RTL simulation with VCS and waveform debugging with Verdi</dd>
+    <dd data-en="Hands-on experience with VCS, Verdi, Vivado, and ModelSim" data-zh="具备 VCS、Verdi、Vivado、ModelSim 等工具的使用经验">Hands-on experience with VCS, Verdi, Vivado, and ModelSim</dd>
     <dt data-en="Protocols" data-zh="总线与通信协议">Protocols</dt>
     <dd data-en="Basic knowledge of AMBA, UART, and SPI" data-zh="了解 AMBA 总线协议及 UART、SPI 通信协议">Basic knowledge of AMBA, UART, and SPI</dd>
     <dt data-en="Development Tools" data-zh="开发环境与工具">Development Tools</dt>
@@ -115,16 +110,5 @@ body.dark .skill-goals summary{color:var(--green)}
     <dt data-en="English" data-zh="英语能力">English</dt>
     <dd data-en="CET-4 (588) and CET-6 (476), with strong reading and writing skills" data-zh="大学英语四级 588 分、六级 476 分，具备良好的英文读写能力">CET-4 (588) and CET-6 (476), with strong reading and writing skills</dd>
   </dl>
-  <details class="skill-goals" open>
-    <summary data-en="Learning Goals for NPU and SoC Verification" data-zh="NPU 与 SoC 验证学习目标">Learning Goals for NPU and SoC Verification</summary>
-    <dl class="skills-list">
-    <dt data-en="NPU Verification" data-zh="NPU 验证">NPU Verification</dt>
-    <dd data-en="Compare RTL outputs against a Python reference model with a UVM scoreboard. Test rounding, saturation, and overflow in fixed-point arithmetic." data-zh="用 Python 建立定点运算参考模型，通过 UVM scoreboard 自动比对 RTL 输出，重点检查舍入、饱和与溢出。">Compare RTL outputs against a Python reference model with a UVM scoreboard. Test rounding, saturation, and overflow in fixed-point arithmetic.</dd>
-    <dt data-en="SoC Verification" data-zh="SoC 验证">SoC Verification</dt>
-    <dd data-en="Check AXI handshakes and backpressure with SystemVerilog assertions (SVA). Use constrained-random tests and functional coverage to find untested scenarios." data-zh="用 SystemVerilog 断言（SVA）检查 AXI 握手与反压时序，结合约束随机激励和功能覆盖率分析找出漏测场景。">Check AXI handshakes and backpressure with SystemVerilog assertions (SVA). Use constrained-random tests and functional coverage to find untested scenarios.</dd>
-    <dt data-en="Regression &amp; Debug" data-zh="回归与调试">Regression &amp; Debug</dt>
-    <dd data-en="Automate regression runs and log analysis with Python. Reproduce failures in QuestaSim and trace them in waveforms." data-zh="用 Python 批量运行回归测试、分析日志，在 QuestaSim 中复现失败用例，结合波形定位问题。">Automate regression runs and log analysis with Python. Reproduce failures in QuestaSim and trace them in waveforms.</dd>
-    </dl>
-  </details>
 </section></main></div><footer class="footer">© Boran Li. All rights reserved.</footer>
 <script>let lang='en';document.getElementById('lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('lang').textContent=lang==='en'?'中文':'EN';});document.getElementById('theme').addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');document.getElementById('theme').textContent=dark?'☀':'☾';});</script></body></html>
