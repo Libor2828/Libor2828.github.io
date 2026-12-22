@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEureka NPU Verification · Boran Li</title>
+<meta name="description" content="Boran Li’s NEureka NPU verification project. Compare RTL waveforms, inspect an injected shift error and reproduce the 8-bit quantization sweep.">
+<style>
+:root{color-scheme:light;--bg:#f4f9f5;--paper:#fff;--ink:#203c33;--body:#344a42;--muted:#536d62;--green:#25734f;--accent:#469a70;--soft:#e2f1e8;--rule:#d7e6dd;--amber:#94500c;--warm:#fff1de;--mono:Consolas,"SFMono-Regular",monospace}
+html.dark{color-scheme:dark;--bg:#1f2924;--paper:#26362e;--ink:#f0f8f3;--body:#dce9e1;--muted:#b0c8bb;--green:#8ed7ad;--accent:#8ed7ad;--soft:#304e40;--rule:#3d584a;--amber:#ffcf96;--warm:#493825}
+*{box-sizing:border-box}
+html:not([lang="zh-CN"]) [lang="zh-CN"],html[lang="zh-CN"] [lang="en"]{display:none!important}
+body,h1,h2,h3,p,figure,dl,dd{margin:0}
+body{background:var(--bg);color:var(--body);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+main,nav,footer{width:min(960px,100% - 76px);margin-inline:auto}
+nav,footer,.row,.links,.controls,.modes,.result,.source,.back{display:flex;align-items:center}
+nav,footer,.row{justify-content:space-between;gap:14px}
+nav{height:66px}header{border-bottom:1px solid var(--rule)}
+a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+button,a{touch-action:manipulation}button{display:inline-flex;justify-content:center;align-items:center;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.back,.controls{gap:10px;font-size:15px;font-weight:600}.controls button{min-width:38px;height:38px;border-radius:9px;color:var(--ink)}.controls button:hover{background:var(--soft)}
+.back svg,.source svg,.links svg,.controls svg{width:18px;height:18px;flex:none}
+h1,h2,h3,strong{color:var(--ink)}h1,h2,h3{line-height:1.24;text-wrap:balance}
+h1{font-size:clamp(30px,4.15vw,47px);letter-spacing:-.038em;margin:11px 0 16px}
+html[lang="zh-CN"] h1{letter-spacing:-.016em}h2{font-size:clamp(21px,3vw,26px);letter-spacing:-.024em}h3{font-size:17px}
+p{text-wrap:pretty}code{font: .91em/1.55 var(--mono);overflow-wrap:anywhere}
+.intro{padding:44px 0 30px}.overline{color:var(--green);font:600 12px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:11px}
+.overline:before{content:"";width:26px;height:2px;background:var(--accent)}
+.lead{font-size:17px;max-width:83ch;line-height:1.65}.links{gap:13px 24px;flex-wrap:wrap;margin-top:21px}
+.primary,.source{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.primary{color:var(--paper);background:var(--green);padding:9px 16px;border-radius:9px}
+.primary:hover{filter:brightness(1.08);text-decoration:none}.source svg{width:15px}
+.metrics{display:grid;grid-template-columns:1.1fr 1fr 1fr;border-block:1px solid var(--rule);padding:19px 0;margin-bottom:38px}
+.metrics div{display:flex;flex-direction:column-reverse;padding-left:clamp(14px,3vw,36px);border-left:1px solid var(--rule);justify-content:flex-end}
+.metrics div:first-child{padding-left:0;border:0}
+.metrics dt{font-size:14px;color:var(--muted);line-height:1.4;margin-top:5px}
+.metrics dd{font-size:clamp(25px,3.7vw,36px);font-weight:650;letter-spacing:-.025em;line-height:1.09;color:var(--ink);font-variant-numeric:tabular-nums}
+.metrics div:nth-child(2) dd{color:var(--green)}.metrics div:last-child dd{color:var(--amber)}
+.row{flex-wrap:wrap}.section{margin-top:44px}.desc{margin:10px 0 18px;max-width:88ch}
+.modes{background:var(--soft);border-radius:9px;padding:4px;font-size:14px;font-weight:600;gap:2px}
+.modes button{color:var(--muted);border-radius:6px;min-height:34px;padding:4px 13px}
+.modes button[aria-pressed=true]{color:var(--green);background:var(--paper);box-shadow:0 1px 5px #102c2014}
+#inject[aria-pressed=true]{color:var(--amber)}
+.viewer{border:1px solid var(--rule);border-radius:17px;background:var(--paper);overflow:hidden}
+.trace{background:#142c26;color:#d3e5dd;padding:15px 18px 10px}
+.trace .row{margin-bottom:5px;gap:7px 10px}
+.trace-title,.hint{font-size:13px;line-height:1.55}.trace-title{font-family:var(--mono);color:#a6c6bb;display:flex;align-items:center;gap:9px}
+.trace-title:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#85e6b5}
+.fault .trace-title:before{background:#ffc27c}
+.walk{display:flex;gap:8px;align-items:center;font:13px var(--mono)}
+.walk button{color:#e6f9f1;border:1px solid #43655a;width:34px;height:32px;border-radius:8px}
+.walk button:hover{background:#38594d}.walk button:focus-visible{outline-color:white}.walk svg{width:17px;height:17px}
+.chart{padding:3px 0}
+#wave{display:block;width:100%;height:auto;font-family:var(--mono);user-select:none}
+#wave .sample{cursor:pointer}#wave .sample:hover{fill:#ffffff0e}
+.pick{position:relative;margin:0 2px 0 100px;height:27px;display:flex;align-items:center}
+.pick input{flex:1;min-width:0;width:100%;margin:0;accent-color:#98eac0;cursor:pointer}
+.hint{color:#bad4ca;font-size:12px;margin:2px 0 3px}
+.readout{padding:20px 23px}.result{gap:8px 18px;flex-wrap:wrap;justify-content:space-between}
+#values{font:600 15px/1.7 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+#status{color:var(--green);background:var(--soft);font-weight:650;border-radius:5px;padding:3px 10px;font-size:13px}
+#status.diff{color:var(--amber);background:var(--warm)}
+#interpret{margin-top:9px;font-size:15px}
+.note{color:var(--muted);font-size:14px;line-height:1.65;margin-top:11px}
+.figure{border-radius:14px;background:var(--paper);border:1px solid var(--rule);padding:20px 22px;margin-top:18px}
+.flow{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr 22px 1fr;align-items:stretch;gap:4px}
+.flow div,.path>div,.compare{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;background:var(--bg);border:1px solid var(--rule);padding:13px 7px;border-radius:9px;font-size:14px;line-height:1.4;font-weight:600}
+.flow i,.path i{display:grid;place-items:center;font:20px/1 sans-serif;color:var(--green)}
+.flow .active,.compare{background:var(--soft);color:var(--green);border-color:var(--accent)}.flow small,.path small,.compare small{color:var(--muted);font-weight:400;font-size:13px}
+.split{display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) auto;gap:18px}
+.paths{display:grid;gap:10px}.path{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr) 24px}.compare{padding:10px 18px}
+.figure figcaption{margin-top:14px;font-size:14px;color:var(--muted)}
+h3+p{margin-top:7px}.plan{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:22px 0 28px}
+.plan p{font-size:15px}.plan h3{color:var(--green)}.plan article+article{padding-left:26px;border-left:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+th,td{padding:10px 13px;border-bottom:1px solid var(--rule)}th{font-weight:600}th:first-child{text-align:left}
+thead{background:var(--soft);color:var(--ink);font-size:14px}tfoot{font-weight:650}tbody td:last-child{color:var(--amber)}
+summary{font-weight:600;color:var(--green);cursor:pointer;margin-bottom:10px}details{margin:17px 0}
+pre{margin:10px 0;background:#142c26;color:#deefe6;border-radius:10px;padding:14px;overflow-x:auto;font-size:14px}
+footer{border-top:1px solid var(--rule);padding:22px 0 32px;margin-top:46px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+@media(max-width:760px){
+main,nav,footer{width:calc(100% - 40px)}.intro{padding:30px 0 24px}
+.lead{font-size:16px}.metrics dt{font-size:13px}.metrics{margin-bottom:30px;grid-template-columns:1fr 1fr 1.12fr}.figure{padding:16px}
+.flow{grid-template-columns:1fr 18px 1fr 18px 1fr 18px 1fr;gap:1px}.flow div{padding:12px 4px}
+.trace{padding:13px 12px 9px}.readout{padding:16px}.pick{margin-left:0}
+}
+@media(max-width:610px){
+nav{height:56px}.back{font-size:14px;gap:6px}.controls{gap:1px}
+main,nav,footer{width:calc(100% - 32px)}
+h1{font-size:30px}.overline{font-size:11px}.links{gap:12px 18px}.primary,.source{font-size:13px}.primary{padding:9px 13px}
+.metrics{padding:15px 0;gap:0}.metrics div{padding-inline:10px 4px}.metrics dt{font-size:12px}.metrics dd{font-size:25px}
+.desc{font-size:15px}.plan{grid-template-columns:1fr;gap:20px}.plan article+article{padding:0;border:none}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:4px}.flow div{flex-direction:row;gap:12px;flex-wrap:wrap}
+.flow i{transform:rotate(90deg);font-size:16px;align-self:center}.figure{padding:13px}.split{grid-template-columns:1fr;gap:10px}
+.path{grid-template-columns:1fr 18px 1fr}.path div{font-size:13px}.path i:last-child{display:none}
+.paths{grid-template-columns:1fr 1fr;gap:10px}.path{display:flex;flex-direction:column;gap:3px}.path i,.path i:last-child{display:block;text-align:center;transform:rotate(90deg);font-size:16px}
+.path div{flex:1}.compare{padding:10px}th,td{font-size:13px;padding:9px 6px;line-height:1.4}
+#values{font-size:14px}.section{margin-top:34px}.trace-title{font-size:12px}.row{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body>
+<header><nav><a class="back homeLink" href="./#projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> <span lang="en">Boran Li · Projects</span><span lang="zh-CN">李伯然 · 项目经历</span></a><div class="controls"><button type="button" id="lang" aria-label="Switch language"><span lang="en">中文</span><span lang="zh-CN">EN</span></button>
+<button type="button" id="theme" aria-label="Toggle theme" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 1 1 11 3.1 7 7 0 0 0 20.9 13Z"/></svg></button></div></nav></header>
+<main>
+<div class="intro">
+<div class="overline"><span lang="en">Boran Li · Digital IC verification</span><span lang="zh-CN">李伯然 · 数字 IC 验证</span></div>
+<h1><span lang="en">NEureka NPU verification</span><span lang="zh-CN">NEureka NPU 功能验证</span></h1>
+<p class="lead"><span lang="en">I compared convolution outputs against a Python reference model and tested how the quantizer handles negative inputs and saturation. This case study isolates the 8-bit shifter and checks whether a sign error is detectable.</span><span lang="zh-CN">我用 Python 参考模型核对卷积单元的 RTL 输出，并验证量化模块的负数处理与饱和边界。下面以 8 位量化为例，展示如何用自动比对检测右移时的符号错误。</span></p>
+<div class="links">
+<a class="primary" href="neureka-checks.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span lang="en">Download test kit</span><span lang="zh-CN">下载复现包</span> <small>ZIP</small></a>
+<a class="source" href="https://github.com/pulp-platform/neureka/tree/b2a04aaee3fde1936f75e7395cbb2836ef2b18d9" target="_blank" rel="noopener noreferrer"><span lang="en">PULP source</span><span lang="zh-CN">PULP 官方源码</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+</div>
+<dl class="metrics">
+<div><dt><span lang="en">Input combinations</span><span lang="zh-CN">输入组合</span></dt><dd>8,200</dd></div>
+<div><dt><span lang="en">Original RTL mismatches</span><span lang="zh-CN">原始 RTL 不匹配数</span></dt><dd>0</dd></div>
+<div><dt><span lang="en">Mismatches after fault injection</span><span lang="zh-CN">注入故障后不匹配数</span></dt><dd>3,072</dd></div>
+</dl>
+<section aria-labelledby="traceTitle">
+<div class="row"><h2 id="traceTitle"><span lang="en">Why the sign bit matters</span><span lang="zh-CN">负数右移时，符号位去哪了？</span></h2>
+<div class="modes" role="group" aria-label="RTL">
+<button id="base" type="button" aria-pressed="true"><span lang="en">Original RTL</span><span lang="zh-CN">原始 RTL</span></button>
+<button id="inject" type="button" aria-pressed="false"><span lang="en">Injected fault</span><span lang="zh-CN">故障注入</span></button>
+</div></div>
+<p class="desc"><span lang="en">With ReLU off, shifting −3 right by one bit should give −2. Switch to the injected fault to see what happens when a logical shift replaces the arithmetic shift in a temporary copy of the RTL.</span><span lang="zh-CN">关闭 ReLU 时，−3 算术右移一位应得到 −2。切换到「故障注入」，可以看到在 RTL 临时副本中改用逻辑右移后，同一输入的输出发生了什么变化。</span></p>
+<div class="viewer">
+<div class="trace">
+<div class="row"><div class="trace-title">directed.vcd <span id="tval">60 ns</span></div>
+<div class="walk"><button id="prev" type="button" aria-label="Previous sample"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="cursor">07 / 11</span><button id="next" type="button" aria-label="Next sample"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<div class="chart"><svg id="wave" viewBox="0 0 836 198" role="img" aria-label="VCD"></svg></div>
+<div class="pick"><input type="range" id="sample" aria-label="Waveform sample" min="0" max="10" value="6"></div>
+<p class="hint"><span lang="en">Select a time interval or move the slider. Each input is held for 10 ns. Outputs are hexadecimal.</span><span lang="zh-CN">点击波形区间或拖动滑块切换样本。每组激励持续 10 ns，输出用十六进制表示。</span></p>
+</div>
+<div class="readout" aria-live="polite">
+<div class="result"><span id="values"></span><span id="status"></span></div><p id="interpret"></p>
+</div></div>
+<noscript><p>−3 &gt;&gt;&gt; 1 → 0xFE · <span lang="en">Injected fault</span><span lang="zh-CN">故障注入</span> → 0x7F</p></noscript>
+<p class="note"><span lang="en">The trace shows 11 directed cases from the sweep. The logical shift is a deliberate test of the checker. The original NEureka code stayed unchanged.</span><span lang="zh-CN">波形展示扫描范围内的 11 组定向用例。逻辑右移是为检验比对程序而人为引入的错误，NEureka 原版代码未改动。</span></p>
+</section>
+<section class="section">
+<h2><span lang="en">What was verified</span><span lang="zh-CN">验证对象与方法</span></h2>
+<p class="desc"><span lang="en">NEureka is an open-source neural network accelerator from PULP. The diagram follows the feature data through the compute engine. Weights feed the convolution array separately.</span><span lang="zh-CN">NEureka 是 PULP 的开源神经网络加速器。下图沿特征数据的流向展示计算引擎的主要环节，权重另行送入卷积阵列。</span></p>
+<figure class="figure">
+<div class="flow">
+<div><span lang="en">Input buffer</span><span lang="zh-CN">输入缓冲</span><small><span lang="en">Features</span><span lang="zh-CN">特征数据</span></small></div><i aria-hidden="true">→</i>
+<div><span lang="en">Convolution</span><span lang="zh-CN">卷积阵列</span><small><span lang="en">Partial sums</span><span lang="zh-CN">部分和</span></small></div><i aria-hidden="true">→</i>
+<div><span lang="en">Accumulation</span><span lang="zh-CN">累加</span><small><span lang="en">Scale and bias</span><span lang="zh-CN">缩放与偏置</span></small></div><i aria-hidden="true">→</i>
+<div class="active"><span lang="en">Quantization</span><span lang="zh-CN">量化输出</span><small><span lang="en">Shift and clamp</span><span lang="zh-CN">移位及限幅</span></small></div>
+</div>
+<figcaption><span lang="en">Simplified data path. The highlighted stage contains the shifter under test.</span><span lang="zh-CN">数据通路简图。高亮环节包含本次单独测试的移位模块。</span> <a href="https://github.com/pulp-platform/neureka/blob/b2a04aaee3fde1936f75e7395cbb2836ef2b18d9/rtl/neureka_engine.sv#L342" target="_blank" rel="noopener noreferrer">neureka_engine.sv ↗</a></figcaption>
+</figure>
+<div class="plan">
+<article><h3><span lang="en">Convolution check</span><span lang="zh-CN">卷积结果比对</span></h3><p><span lang="en">For the same input features, weights and convolution settings, I compared RTL output values with the corresponding Python results. The numerical results below cover the shifter only.</span><span lang="zh-CN">在输入特征、权重和卷积配置一致时，将 RTL 输出与 Python 参考模型中对应位置的结果逐项比对。下方统计只针对量化移位模块。</span></p></article>
+<article><h3><span lang="en">Quantization check</span><span lang="zh-CN">量化边界检查</span></h3><p><span lang="en">The model divides by a power of two and rounds down. With ReLU off, it clips the result to [−128, 127]. With ReLU on, the range becomes [0, 255]. Compare only the low eight bits.</span><span lang="zh-CN">参考模型先除以 2 的相应次幂并向下取整。关闭 ReLU 时限幅到 [−128, 127]，开启时限幅到 [0, 255]。比对时只取输出低 8 位。</span></p></article>
+</div>
+<h3><span lang="en">How the checker works</span><span lang="zh-CN">比对流程</span></h3>
+<figure class="figure">
+<div class="split"><div class="paths">
+<div class="path"><div><span lang="en">Input vectors</span><span lang="zh-CN">输入向量</span><small>data · shift · ReLU</small></div><i aria-hidden="true">→</i><div><span lang="en">Python model</span><span lang="zh-CN">Python 参考模型</span><small>expected[7:0]</small></div><i aria-hidden="true">→</i></div>
+<div class="path"><div><span lang="en">Same vectors</span><span lang="zh-CN">相同向量</span><small>SystemVerilog</small></div><i aria-hidden="true">→</i><div><span lang="en">RTL simulation</span><span lang="zh-CN">RTL 仿真</span><small>accumulator_o[7:0]</small></div><i aria-hidden="true">→</i></div>
+</div><div class="compare"><span lang="en">Compare each byte</span><span lang="zh-CN">逐字节比对</span><small>Python · CSV</small></div></div>
+<figcaption><span lang="en">The testbench holds each input for 10 ns and samples the combinational output after 1 ns. The checker also verifies the input echoed by the simulator to catch misaligned samples.</span><span lang="zh-CN">测试平台让每组输入保持 10 ns，在施加激励 1 ns 后采样组合逻辑输出。比对程序还会检查仿真器回传的输入，防止样本错位。</span></figcaption>
+</figure>
+</section>
+<section class="section">
+<h2><span lang="en">Test plan and results</span><span lang="zh-CN">测试计划与结果</span></h2>
+<p class="desc"><span lang="en">The sweep pairs every integer from −512 to 512 with four shift amounts (0–3) and both ReLU settings. Each run checks 1,025 × 4 × 2 combinations.</span><span lang="zh-CN">输入遍历 −512 到 512 的全部整数，右移量取 0、1、2、3，ReLU 分别关闭和开启。每轮共检查 1,025 × 4 × 2 组组合。</span></p>
+<table><thead><tr><th scope="col"><span lang="en">Input group</span><span lang="zh-CN">输入分组</span></th><th scope="col"><span lang="en">Cases</span><span lang="zh-CN">用例数</span></th><th scope="col"><span lang="en">Original errors</span><span lang="zh-CN">原始差异</span></th><th scope="col"><span lang="en">Injected errors</span><span lang="zh-CN">注入后差异</span></th></tr></thead>
+<tbody>
+<tr><th scope="row"><span lang="en">Nonnegative inputs</span><span lang="zh-CN">非负数，所有移位量</span></th><td>4,104</td><td>0</td><td>0</td></tr>
+<tr><th scope="row"><span lang="en">Negative, no shift</span><span lang="zh-CN">负数，不移位</span></th><td>1,024</td><td>0</td><td>0</td></tr>
+<tr><th scope="row"><span lang="en">Negative, shift 1–3</span><span lang="zh-CN">负数，右移 1–3 位</span></th><td>3,072</td><td>0</td><td>3,072</td></tr>
+</tbody><tfoot><tr><th scope="row"><span lang="en">Total</span><span lang="zh-CN">合计</span></th><td>8,200</td><td>0</td><td>3,072</td></tr></tfoot></table>
+<p class="desc"><span lang="en">All mismatches require both a negative input and a nonzero shift. A suite with only positive values would miss this error, even if it tested both saturation limits for unsigned outputs.</span><span lang="zh-CN">所有差异都出现在负数且右移量非零的组合中。只测非负输入，即使覆盖无符号输出上下限，也无法发现这个错误。</span></p>
+<p class="note"><span lang="en">This is a bounded input sweep of the combinational 8-bit path. It excludes registered timing, other output widths and full-chip coverage.</span><span lang="zh-CN">范围限定在 8 位组合输出路径的上述输入集合，未统计寄存器时序、其他输出位宽或整芯片覆盖率。</span></p>
+</section>
+<section class="section"><h2><span lang="en">Reproduce the simulation</span><span lang="zh-CN">复现仿真</span></h2>
+<p class="desc"><span lang="en">The kit includes a Python runner with an embedded SystemVerilog testbench, both CSV files and both VCD traces. It checks the source hashes and extracts just the package declarations needed to simulate the unmodified shifter in isolation.</span><span lang="zh-CN">复现包包含内嵌 SystemVerilog 测试平台的 Python 脚本、两份 CSV 结果和两份 VCD 波形。脚本核验源码校验值，仅从原始包中提取所需类型和常量，独立仿真原版移位模块。</span></p>
+<p class="note">Python 3.12 · Icarus Verilog 14.0 (devel) · <a href="https://github.com/pulp-platform/neureka/blob/b2a04aaee3fde1936f75e7395cbb2836ef2b18d9/rtl/accumulator/neureka_normquant_shifter.sv" target="_blank" rel="noopener noreferrer"><code>neureka_normquant_shifter.sv</code> ↗</a></p>
+<details><summary><span lang="en">Commands and configuration</span><span lang="zh-CN">运行命令与配置</span></summary>
+<p class="note"><span lang="en">Unzip the kit and run these commands from its root. Both iverilog and vvp must be on PATH. Each run creates a new results folder.</span><span lang="zh-CN">解压后在复现包根目录执行以下命令。确保能从命令行调用 iverilog 和 vvp。每次运行会新建结果目录。</span></p>
+<pre><code>git clone https://github.com/pulp-platform/neureka.git
+git -C neureka checkout b2a04aaee3fde1936f75e7395cbb2836ef2b18d9
+python check_neureka.py ./neureka
+python check_neureka.py ./neureka --inject-logical-shift</code></pre>
+<p class="note"><code>OUTPUT_REGISTER=0 · use_shifting=1 · quant_mode=NEUREKA_MODE_8B · INT=33</code></p>
+</details><div class="links">
+<a class="primary" href="neureka-checks.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span lang="en">Download test kit</span><span lang="zh-CN">下载复现包</span> <small>ZIP</small></a>
+<a class="source" href="https://github.com/pulp-platform/neureka/tree/b2a04aaee3fde1936f75e7395cbb2836ef2b18d9" target="_blank" rel="noopener noreferrer"><span lang="en">PULP source</span><span lang="zh-CN">PULP 官方源码</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></section>
+</main>
+<footer><a class="back homeLink" href="./#projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> <span lang="en">Boran Li · Projects</span><span lang="zh-CN">李伯然 · 项目经历</span></a><span>© Boran Li</span></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const samples = [[0,0,0,0,0,0],[126,0,0,126,126,126],[127,0,0,127,127,127],[128,0,0,127,127,127],[-128,0,0,128,128,128],[-129,0,0,128,128,128],[-3,1,0,254,254,127],[-3,1,1,0,0,255],[260,1,0,127,127,127],[260,1,1,130,130,130],[512,1,1,255,255,255]];
+const params = new URLSearchParams(location.search);
+let zh = params.get('lang') === 'zh';
+let fault = false, sample = 6;
+const lang = (en, cn) => zh ? cn : en;
+const hex = n => n.toString(16).padStart(2,'0').toUpperCase();
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark',dark);
+  $('theme').setAttribute('aria-pressed',String(dark));
+  document.querySelectorAll('.homeLink').forEach(link=>{
+    const params=new URLSearchParams();
+    if(zh) params.set('lang','zh');
+    if(dark) params.set('theme','dark');
+    link.href='./'+(params.size?'?'+params:'')+'#projects';
+  });
+}
+function renderChart() {
+  const values = samples.map(s=>[s[0],s[1],s[2],hex(s[3]),hex(s[fault?5:4])]);
+  const width=$('wave').parentElement.clientWidth;
+  const count=Math.min(11,Math.max(3,Math.floor((width-95)/55)));
+  const from=Math.max(0,Math.min(11-count,sample-Math.floor(count/2)));
+  const X=92, dx=55, pos=X+(sample-from)*dx;
+  $('wave').setAttribute('viewBox','0 0 '+(X+count*dx+5)+' 198');
+  let svg='<rect x="'+pos+'" y="2" width="'+dx+'" height="190" rx="6" fill="'+(fault&&samples[sample][3]!==samples[sample][5]?'#563f2b':'#255444')+'"/>';
+  for(let j=from;j<=from+count;j++) {
+    const x=X+(j-from)*dx;
+    svg+='<path d="M'+x+' 24V192" stroke="#426055" stroke-width="0.85" stroke-dasharray="3 4"/>';
+    if(j<from+count) svg+='<text x="'+(x+dx/2)+'" y="17" fill="#bcd8cd" text-anchor="middle" font-size="12">'+(j*10)+'</text>';
+  }
+  svg+='<text x="8" y="17" fill="#bcd8cd" font-size="12">t / ns</text>';
+  ['data_i','shift_i','ReLU','expected','RTL[7:0]'].forEach((name,k)=>{
+    const y=43+32*k;
+    const color=['#a2c8f6','#b0c9dc','#d0baff','#95e2ba','#74e6cf'][k];
+    svg+='<text x="8" y="'+(y+5)+'" font-size="14" fill="'+color+'">'+name+'</text>';
+    for(let j=from;j<from+count;j++) {
+      const v=values[j][k],x=X+(j-from)*dx;
+      const bad=k===4&&v!==values[j][3];
+      const stroke=bad?'#ffb465':color;
+      const a=j>from&&v!==values[j-1][k], b=j<from+count-1&&v!==values[j+1][k];
+      let d;
+      if(k===2){
+        d='M'+x+' '+(y+(v?9:-9))+(a?'V'+(y+(v?-9:9)):'m0 '+(v?-18:18))+'h'+dx;
+      } else {
+        const left=a?4:0,right=b?4:0;
+        d=[-9,9].map(s=>'M'+x+' '+(y+(a?0:s))+'L'+(x+left)+' '+(y+s)+'H'+(x+dx-right)+'L'+(x+dx)+' '+(y+(b?0:s))).join('');
+      }
+      svg+='<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="1.4"/>';
+      if(k!==2) svg+='<text x="'+(x+dx/2)+'" y="'+(y+4.5)+'" fill="'+(bad?'#ffcb93':'#effff5')+'" font-size="14" text-anchor="middle">'+v+'</text>';
+    }
+  });
+  for(let j=from;j<from+count;j++) svg+='<rect class="sample" data-sample="'+j+'" x="'+(X+(j-from)*dx)+'" y="0" width="'+dx+'" height="198" fill="transparent"/>';
+  $('wave').innerHTML=svg;
+}
+function render() {
+  const [x,k,r,expect,base,mut]=samples[sample];
+  const actual=fault?mut:base, mismatch=expect!==actual, shifted=Math.floor(x/(2**k));
+  $('base').setAttribute('aria-pressed',String(!fault));
+  $('inject').setAttribute('aria-pressed',String(fault));
+  document.querySelector('.trace').classList.toggle('fault',fault);
+  $('sample').value=sample;
+  $('sample').setAttribute('aria-valuetext',sample*10+' ns');
+  $('cursor').textContent=String(sample+1).padStart(2,'0')+' / 11';
+  $('tval').textContent=sample*10+'–'+(sample+1)*10+' ns';
+  $('values').textContent=lang('Expected ','预期 ')+'0x'+hex(expect)+'  ·  RTL 0x'+hex(actual);
+  $('status').textContent=mismatch?lang('Mismatch','不匹配'):lang('Match','匹配');
+  $('status').classList.toggle('diff',mismatch);
+  let reason;
+  if (mismatch) reason=lang('The injected logical shift fills the sign bit with zero. The result becomes a large positive value and saturates at '+(r?255:127)+'.','注入的逻辑右移在高位补零，负数变成很大的正数，输出饱和到 '+(r?255:127)+'。');
+  else if (r && shifted<0) reason=lang('ReLU clips this negative value to zero.','开启 ReLU 后，负数归零。');
+  else if (shifted>(r?255:127)) reason=lang('The result exceeds the upper limit and saturates at '+(r?255:127)+'.','结果超过上限，饱和到 '+(r?255:127)+'。');
+  else if (shifted< -128) reason=lang('The signed output saturates at −128.','结果低于下限，有符号输出饱和到 −128。');
+  else if (x<0&&k) reason=lang('Arithmetic shift preserves the sign. The low byte of −2 is FE.','算术右移保留符号，−2 的补码低字节是 FE。');
+  else reason=lang('The result fits the '+(r?'unsigned':'signed')+' 8-bit range.','结果在 8 位'+(r?'无符号':'有符号')+'范围内，无需限幅。');
+  $('interpret').textContent=lang('Input '+x+', shift '+k+', ReLU '+(r?'on':'off')+'. The reference value before clipping is '+shifted+'. ','输入 '+x+'，右移 '+k+' 位，ReLU '+(r?'开启':'关闭')+'。参考模型限幅前的值为 '+shifted+'。')+reason;
+  renderChart();
+}
+function language() {
+  document.documentElement.lang=zh?'zh-CN':'en';
+  document.title=lang('NEureka NPU Verification · Boran Li','NEureka NPU 功能验证 · 李伯然');
+  const labels={prev:['Previous sample','上一个样本'],next:['Next sample','下一个样本'],sample:['Waveform sample','波形样本'],wave:['Eleven simulated samples','11 组仿真样本'],theme:['Toggle theme','切换主题'],lang:['Switch language','切换语言']};
+  for(const [id,names] of Object.entries(labels)) $(id).setAttribute('aria-label',lang(...names));
+  applyTheme(document.documentElement.classList.contains('dark'));
+  render();
+}
+$('lang').onclick=()=>{zh=!zh;language()};
+$('theme').onclick=()=>applyTheme(!document.documentElement.classList.contains('dark'));
+$('base').onclick=()=>{fault=false;render()};
+$('inject').onclick=()=>{fault=true;render()};
+$('prev').onclick=()=>{sample=(sample+10)%11;render()};
+$('next').onclick=()=>{sample=(sample+1)%11;render()};
+$('sample').oninput=e=>{sample=Number(e.target.value);render()};
+$('wave').onclick=e=>{const rect=e.target.closest('[data-sample]');if(rect){sample=Number(rect.dataset.sample);render()}};
+applyTheme(params.get('theme')==='dark');
+language();
+window.addEventListener('resize',renderChart);
+</script></body></html>

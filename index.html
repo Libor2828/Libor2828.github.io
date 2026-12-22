@@ -38,6 +38,8 @@ html[lang="zh-CN"] #about [lang="en"]{display:none}
 .project-heading a{display:inline-flex;align-items:center;gap:5px;color:#347954;font-size:14px;white-space:nowrap}
 body.dark .project-heading a{color:var(--green)}
 .project-heading a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.project-heading .case-link{gap:6px;font-weight:600;border-bottom:1px solid currentColor;line-height:1.5}
+.project-heading .case-link:hover{text-decoration:none;color:var(--text)}
 .project ul{margin:9px 0 0;padding-inline-start:1.2em;max-width:88ch;line-height:1.6;text-wrap:pretty}
 .project li::marker{color:var(--green)}
 .project li+li{margin-top:5px}
@@ -100,6 +102,7 @@ body.dark .skills-list dt{color:var(--green)}
   <article class="project" aria-labelledby="neureka-title">
     <div class="project-heading">
       <h3 id="neureka-title" data-en="Functional Verification of the NEureka NPU" data-zh="NEureka NPU 功能验证">Functional Verification of the NEureka NPU</h3>
+      <a class="case-link" id="neureka-link" href="neureka.html"><span data-en="Project details" data-zh="项目详情">Project details</span><span aria-hidden="true">→</span></a>
       <a href="https://github.com/pulp-platform/neureka" target="_blank" rel="noopener noreferrer">
         <span data-en="PULP source code" data-zh="PULP 官方源码">PULP source code</span>
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
@@ -162,4 +165,24 @@ body.dark .skills-list dt{color:var(--green)}
     <dd data-en="Strong reading and writing skills" data-zh="具备良好的英文读写能力">Strong reading and writing skills</dd>
   </dl>
 </section></main></div><footer class="footer">© Boran Li. All rights reserved.</footer>
-<script>let lang='en';document.getElementById('lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('lang').textContent=lang==='en'?'中文':'EN';});document.getElementById('theme').addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');document.getElementById('theme').textContent=dark?'☀':'☾';});</script></body></html>
+<script>
+const root=document.documentElement, selector=document.getElementById('lang');
+const theme=document.getElementById('theme'), link=document.getElementById('neureka-link');
+const query=new URLSearchParams(location.search);
+let lang=query.get('lang')==='zh'?'zh':'en';
+let dark=query.get('theme')==='dark';
+function refreshView(){
+  root.lang=lang==='en'?'en':'zh-CN';
+  document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);
+  selector.textContent=lang==='en'?'中文':'EN';
+  document.body.classList.toggle('dark',dark);
+  theme.textContent=dark?'☀':'☾';
+  const view=new URLSearchParams();
+  if(lang==='zh') view.set('lang','zh');
+  if(dark) view.set('theme','dark');
+  link.href='neureka.html'+(view.size?'?'+view:'');
+}
+selector.onclick=()=>{lang=lang==='en'?'zh':'en';refreshView()};
+theme.onclick=()=>{dark=!dark;refreshView()};
+refreshView();
+</script></body></html>
