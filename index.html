@@ -32,6 +32,7 @@ html[lang="zh-CN"] #about [lang="en"]{display:none}
   .main :is(#about,#education,#projects){margin-inline-start:calc(220px + var(--column-gap))}
   #publications{clear:both}
 }
+.project + .project{margin-top:24px}
 .project-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 20px}
 .project-heading h3{margin:0;font-size:17px;line-height:1.5;font-weight:600;text-wrap:balance}
 .project-heading a{display:inline-flex;align-items:center;gap:5px;color:#347954;font-size:14px;white-space:nowrap}
@@ -61,6 +62,11 @@ body.dark .project-heading a{color:var(--green)}
 body.dark .publication :is(.author,a){color:var(--green)}
 .publication .paper-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:12px}
 .publication a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.certificates{display:grid;grid-template-columns:minmax(0,max-content) max-content;align-items:baseline;gap:8px clamp(14px,3vw,32px);margin:0}
+.certificates dt{text-wrap:pretty}
+.certificates dd{margin:0;font-weight:600;color:#347954;font-variant-numeric:tabular-nums}
+body.dark .certificates dd{color:var(--green)}
+@media(max-width:650px){.certificates{font-size:15px}}
 .skills-list{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 30px;line-height:1.6}
 .skills-list dt{font-weight:600;color:#347954}
 body.dark .skills-list dt{color:var(--green)}
@@ -71,7 +77,7 @@ body.dark .skills-list dt{color:var(--green)}
 }
 @media(min-width:651px){.skills-list{grid-template-columns:10rem minmax(0,1fr);column-gap:18px}}
 </style></head>
-<body><header class="bar"><nav class="nav" aria-label="Navigation"><a class="home" href="#home" data-en="Home" data-zh="首页">Home</a><a href="#about" data-en="About me" data-zh="关于我">About me</a><a href="#education" data-en="Education" data-zh="教育经历">Education</a><a href="#projects" data-en="Projects" data-zh="项目经历">Projects</a><a href="#publications" data-en="Publications" data-zh="研究成果">Publications</a><a href="#awards" data-en="Awards" data-zh="荣誉奖励">Awards</a><a href="#skills" data-en="Skills" data-zh="技能">Skills</a><div class="switches"><button type="button" id="lang" aria-label="Switch language">中文</button><button type="button" id="theme" aria-label="Toggle theme">☾</button></div></nav></header>
+<body><header class="bar"><nav class="nav" aria-label="Navigation"><a class="home" href="#home" data-en="Home" data-zh="首页">Home</a><a href="#about" data-en="About me" data-zh="关于我">About me</a><a href="#education" data-en="Education" data-zh="教育经历">Education</a><a href="#projects" data-en="Projects" data-zh="项目经历">Projects</a><a href="#publications" data-en="Publications" data-zh="研究成果">Publications</a><a href="#awards" data-en="Certificates" data-zh="荣誉证书">Certificates</a><a href="#skills" data-en="Skills" data-zh="技能">Skills</a><div class="switches"><button type="button" id="lang" aria-label="Switch language">中文</button><button type="button" id="theme" aria-label="Toggle theme">☾</button></div></nav></header>
 <div class="layout" id="home"><aside class="profile"><img class="avatar" src="profile.png" alt="Boran Li"><h1>Boran Li</h1><div class="meta"><p>李伯然</p><p><span aria-hidden="true" style="color:var(--green)">●</span> <span data-en="Changsha, China" data-zh="中国长沙">Changsha, China</span></p><p><a class="email" href="mailto:libor2828@163.com">libor2828@163.com</a></p></div><div class="icons" aria-label="Contact information"><a class="icon" href="mailto:libor2828@163.com" title="libor2828@163.com" aria-label="Email Boran Li at libor2828@163.com"><span class="icon-face"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 5h20v14H2zm2 2v.5l8 5.2 8-5.2V7zm16 10V9.9l-8 5.2-8-5.2V17z"/></svg></span></a><a class="icon" href="https://github.com/Libor2828" title="GitHub" aria-label="GitHub"><span class="icon-face"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.17c-3.13.68-3.79-1.32-3.79-1.32-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.54 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.95 0 0 .95-.31 3.08 1.14a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.14 3.07-1.14.62 1.53.24 2.67.12 2.95.72.78 1.15 1.78 1.15 3.01 0 4.3-2.63 5.25-5.14 5.53.4.35.76 1.03.76 2.08v3.15c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"/></svg></span></a></div></aside>
 <main class="main"><section id="about">
 <h2 data-en="About Me" data-zh="关于我">About Me</h2>
@@ -104,6 +110,19 @@ body.dark .skills-list dt{color:var(--green)}
       <li data-en="Tested arithmetic right shifts and saturation at both limits of the quantization range. Checked that ReLU mapped negative values to zero." data-zh="验证量化模块的算术右移和正负饱和边界，检查启用 ReLU 后负数是否归零。">Tested arithmetic right shifts and saturation at both limits of the quantization range. Checked that ReLU mapped negative values to zero.</li>
     </ul>
   </article>
+  <article class="project" aria-labelledby="soc-title">
+    <div class="project-heading">
+      <h3 id="soc-title" data-en="Functional Verification of a RISC-V SoC" data-zh="RISC-V SoC 功能验证">Functional Verification of a RISC-V SoC</h3>
+      <a href="https://github.com/lowRISC/ibex" target="_blank" rel="noopener noreferrer">
+        <span data-en="Ibex core source" data-zh="Ibex 内核源码">Ibex core source</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+      </a>
+    </div>
+    <ul>
+      <li data-en="Configured DMA transfers of different lengths in UVM, checked completion status, and compared SRAM readback data with the values written." data-zh="使用 UVM 序列配置不同长度的 DMA 传输，检查传输完成状态，并比对 SRAM 的写入与读回数据。">Configured DMA transfers of different lengths in UVM, checked completion status, and compared SRAM readback data with the values written.</li>
+      <li data-en="Checked UART transmit status and verified data read back over I²C and SPI. Used a UVM scoreboard to check QSPI read and write data." data-zh="检查 UART 发送状态，核对 I²C 和 SPI 读回数据，并用 UVM 记分板比对 QSPI 读写数据。">Checked UART transmit status and verified data read back over I²C and SPI. Used a UVM scoreboard to check QSPI read and write data.</li>
+    </ul>
+  </article>
 </section>
 <section id="publications">
 <h2 data-en="Publications" data-zh="研究成果">Publications</h2>
@@ -117,7 +136,15 @@ body.dark .skills-list dt{color:var(--green)}
   </p>
 </article>
 </section>
-<section id="awards"><h2 data-en="Awards & Honors" data-zh="荣誉奖励">Awards &amp; Honors</h2><p class="note" data-en="Awards and honors to be added." data-zh="荣誉奖励待补充。">Awards and honors to be added.</p></section>
+<section id="awards">
+  <h2 data-en="Honors &amp; Certificates" data-zh="荣誉证书">Honors &amp; Certificates</h2>
+  <dl class="certificates">
+    <dt data-en="College English Test Band 4 (CET-4)" data-zh="大学英语四级（CET-4）">College English Test Band 4 (CET-4)</dt>
+    <dd data-en="588 points" data-zh="588 分">588 points</dd>
+    <dt data-en="College English Test Band 6 (CET-6)" data-zh="大学英语六级（CET-6）">College English Test Band 6 (CET-6)</dt>
+    <dd data-en="497 points" data-zh="497 分">497 points</dd>
+  </dl>
+</section>
 <section id="skills">
   <h2 data-en="Skills" data-zh="专业技能">Skills</h2>
   <dl class="skills-list">
@@ -132,7 +159,7 @@ body.dark .skills-list dt{color:var(--green)}
     <dt data-en="Development Tools" data-zh="开发环境与工具">Development Tools</dt>
     <dd data-en="Linux, Vim, and Makefiles for running simulations" data-zh="使用 Linux 和 Vim，通过 Makefile 管理仿真流程">Linux, Vim, and Makefiles for running simulations</dd>
     <dt data-en="English" data-zh="英语能力">English</dt>
-    <dd data-en="CET-4 (588) and CET-6 (497), with strong reading and writing skills" data-zh="大学英语四级 588 分、六级 497 分，具备良好的英文读写能力">CET-4 (588) and CET-6 (497), with strong reading and writing skills</dd>
+    <dd data-en="Strong reading and writing skills" data-zh="具备良好的英文读写能力">Strong reading and writing skills</dd>
   </dl>
 </section></main></div><footer class="footer">© Boran Li. All rights reserved.</footer>
 <script>let lang='en';document.getElementById('lang').addEventListener('click',()=>{lang=lang==='en'?'zh':'en';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);document.getElementById('lang').textContent=lang==='en'?'中文':'EN';});document.getElementById('theme').addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');document.getElementById('theme').textContent=dark?'☀':'☾';});</script></body></html>
