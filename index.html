@@ -32,6 +32,15 @@ html[lang="zh-CN"] #about [lang="en"]{display:none}
   .main :is(#about,#education,#projects){margin-inline-start:calc(220px + var(--column-gap))}
   #publications{clear:both}
 }
+.project-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 20px}
+.project-heading h3{margin:0;font-size:17px;line-height:1.5;font-weight:600;text-wrap:balance}
+.project-heading a{display:inline-flex;align-items:center;gap:5px;color:#347954;font-size:14px;white-space:nowrap}
+body.dark .project-heading a{color:var(--green)}
+.project-heading a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.project ul{margin:9px 0 0;padding-inline-start:1.2em;max-width:88ch;line-height:1.6;text-wrap:pretty}
+.project li::marker{color:var(--green)}
+.project li+li{margin-top:5px}
+@media(max-width:650px){.project ul{font-size:15px}.project-heading h3{font-size:16px}}
 .publication{container-type:inline-size}
 .publication h3{
   margin:0;font-size:16px;line-height:1.5;font-weight:600;
@@ -80,7 +89,22 @@ body.dark .skills-list dt{color:var(--green)}
 <section id="education"><h2 data-en="Education" data-zh="教育经历">Education</h2>
 <div class="edu"><img class="logo" src="nudt.png" alt="National University of Defense Technology logo"><div><strong data-en="National University of Defense Technology (国防科技大学)" data-zh="国防科技大学">National University of Defense Technology (国防科技大学)</strong><small data-en="Master’s in Electronic Information (Artificial Intelligence) / 硕士 · 电子信息（人工智能方向）" data-zh="硕士 · 电子信息（人工智能方向）">Master’s in Electronic Information (Artificial Intelligence) / 硕士 · 电子信息（人工智能方向）</small><small class="edu-date" data-en="2025 - 2028 (expected)" data-zh="2025 - 2028（预计）">2025 - 2028 (expected)</small></div></div>
 <div class="edu"><img class="logo" src="northeastern.png" alt="Northeastern University logo"><div><strong data-en="Northeastern University (东北大学)" data-zh="东北大学">Northeastern University (东北大学)</strong><small data-en="Bachelor’s in Civil Engineering（本科 · 土木工程）" data-zh="本科 · 土木工程">Bachelor’s in Civil Engineering（本科 · 土木工程）</small><small class="edu-date">2021 - 2025</small></div></div></section>
-<section id="projects"><h2 data-en="Projects" data-zh="项目经历">Projects</h2><p class="note" data-en="Verification and other project experience to be added." data-zh="验证及其他项目经历待补充。">Verification and other project experience to be added.</p></section>
+<section id="projects">
+  <h2 data-en="Projects" data-zh="项目经历">Projects</h2>
+  <article class="project" aria-labelledby="neureka-title">
+    <div class="project-heading">
+      <h3 id="neureka-title" data-en="Functional Verification of the NEureka NPU" data-zh="NEureka NPU 功能验证">Functional Verification of the NEureka NPU</h3>
+      <a href="https://github.com/pulp-platform/neureka" target="_blank" rel="noopener noreferrer">
+        <span data-en="PULP source code" data-zh="PULP 官方源码">PULP source code</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+      </a>
+    </div>
+    <ul>
+      <li data-en="Verified convolution results by comparing RTL outputs with a Python reference model." data-zh="对照 Python 参考模型的计算结果，验证卷积单元的 RTL 输出。">Verified convolution results by comparing RTL outputs with a Python reference model.</li>
+      <li data-en="Tested arithmetic right shifts and saturation at both limits of the quantization range. Checked that ReLU mapped negative values to zero." data-zh="验证量化模块的算术右移和正负饱和边界，检查启用 ReLU 后负数是否归零。">Tested arithmetic right shifts and saturation at both limits of the quantization range. Checked that ReLU mapped negative values to zero.</li>
+    </ul>
+  </article>
+</section>
 <section id="publications">
 <h2 data-en="Publications" data-zh="研究成果">Publications</h2>
 <article class="publication" aria-labelledby="paper-eic-2026">
